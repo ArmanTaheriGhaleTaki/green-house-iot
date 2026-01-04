@@ -1,0 +1,35 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: app
+    restart: always
+    env_file:
+      - .env
+  mosquitto:
+    image: docker.arvancloud.ir/eclipse-mosquitto:2
+    volumes:
+      - ./mosquitto/config/:/mosquitto/config/:rw
+
+    ports:
+      - "1883:1883"
+
+  influxdb:
+    image: docker.arvancloud.ir/influxdb:2.7-alpine
+    environment:
+      - DOCKER_INFLUXDB_INIT_MODE=setup
+      - DOCKER_INFLUXDB_INIT_USERNAME=esp32
+      - DOCKER_INFLUXDB_INIT_PASSWORD=aiJ6Kei7j
+      - DOCKER_INFLUXDB_INIT_ORG=green-house
+      - DOCKER_INFLUXDB_INIT_BUCKET=stats
+      - DOCKER_INFLUXDB_INIT_RETENTION=0
+      - DOCKER_INFLUXDB_INIT_ADMIN_TOKEN=aiJ6Kei7j
+
+    ports:
+      - "8086:8086"
+    # volumes:
+    #   - influx_data:/var/lib/influxdb2
+
+# volumes:
+#   influx_data:
